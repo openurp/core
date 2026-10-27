@@ -22,8 +22,10 @@ import org.beangle.commons.collection.Collections
 import org.beangle.data.dao.{EntityDao, OqlBuilder}
 import org.beangle.ems.app.rule.RuleEngine
 import org.openurp.base.std.model.{Graduate, Student}
+import org.openurp.code.service.CodeService
+import org.openurp.code.std.model.GraduateType
 import org.openurp.std.graduation.config.AuditSetting
-import org.openurp.std.graduation.model.{GraduateBatch, GraduateResult}
+import org.openurp.std.graduation.model.{GraduateBatch, GraduateResult, Graduation}
 import org.openurp.std.graduation.service.GraduateAuditService
 
 import java.time.Instant
@@ -32,6 +34,7 @@ import scala.compiletime.uninitialized
 class GraduateAuditServiceImpl extends GraduateAuditService {
 
   var entityDao: EntityDao = uninitialized
+  var codeService: CodeService = uninitialized
   var checkNames: String = "plan"
   var container: Container = uninitialized
 
@@ -79,6 +82,7 @@ class GraduateAuditServiceImpl extends GraduateAuditService {
   override def initResult(std: Student, batch: GraduateBatch): GraduateResult = {
     val result = getResult(std, batch).getOrElse(new GraduateResult(std, batch))
     entityDao.saveOrUpdate(result)
+    initGraduation(result)
     result
   }
 
@@ -94,6 +98,7 @@ class GraduateAuditServiceImpl extends GraduateAuditService {
       entityDao.saveOrUpdate(results)
       total += results.size
     }
+    initGraduations(batch)
     total
   }
 
@@ -146,6 +151,8 @@ class GraduateAuditServiceImpl extends GraduateAuditService {
       .where(s"not exists(from  ${classOf[GraduateResult].getName} ar where ar.std=std and ar.passed=true and ar.batch<>:batch)", batch)
     val results = entityDao.search(stdQuery).map(new GraduateResult(_, batch))
     entityDao.saveOrUpdate(results)
+    initGraduations(batch)
+    pruneGraduations(batch)
     results.size
   }
 
@@ -155,7 +162,69 @@ class GraduateAuditServiceImpl extends GraduateAuditService {
     query.where("result.published = false")
     query.where("result.std.registed != true or not(:now between result.std.graduateOn and result.std.maxEndOn)", batch.graduateOn)
     val results = entityDao.search(query)
+    if (results.nonEmpty) {
+      val graduationQuery = OqlBuilder.from(classOf[Graduation], "g")
+      graduationQuery.where("g.batch=:batch and g.std in (:stds)", batch, results.map(_.std))
+      entityDao.remove(entityDao.search(graduationQuery))
+    }
     entityDao.remove(results)
     results.size
+  }
+
+  /** 为批次内已有毕业审核结果补齐预计毕业信息
+   */
+  private def initGraduations(batch: GraduateBatch): Int = {
+    val results = entityDao.findBy(classOf[GraduateResult], "batch" -> batch)
+    if (results.isEmpty) {
+      0
+    } else {
+      val existing = entityDao.findBy(classOf[Graduation], "batch" -> batch).map(_.std.id).toSet
+      val graduateTypes = codeService.get(classOf[GraduateType])
+      val newOnes = results.filterNot(r => existing.contains(r.std.id)).map(r => newGraduation(r, graduateTypes))
+      entityDao.saveOrUpdate(newOnes)
+      newOnes.size
+    }
+  }
+
+  /** 清理没有对应毕业审核结果的预计毕业信息
+   */
+  private def pruneGraduations(batch: GraduateBatch): Int = {
+    val graduations = entityDao.findBy(classOf[Graduation], "batch" -> batch)
+    if (graduations.isEmpty) {
+      0
+    } else {
+      val stdIds = entityDao.findBy(classOf[GraduateResult], "batch" -> batch).map(_.std.id).toSet
+      val stale = graduations.filterNot(g => stdIds.contains(g.std.id))
+      if (stale.nonEmpty) entityDao.remove(stale)
+      stale.size
+    }
+  }
+
+  private def initGraduation(result: GraduateResult): Unit = {
+    val query = OqlBuilder.from(classOf[Graduation], "g")
+    query.where("g.std=:std and g.batch=:batch", result.std, result.batch)
+    if (entityDao.search(query).isEmpty) {
+      val graduateTypes = codeService.get(classOf[GraduateType])
+      entityDao.saveOrUpdate(newGraduation(result, graduateTypes))
+    }
+  }
+
+  private def newGraduation(result: GraduateResult, graduateTypes: collection.Seq[GraduateType]): Graduation = {
+    val graduation = new Graduation()
+    graduation.std = result.std
+    graduation.batch = result.batch
+    graduation.planPassed = result.passed.contains(true)
+    graduation.gpa = 0d
+    graduation.wms = 0d
+    graduation.graduateType = graduateTypeOf(result.std, graduateTypes)
+    graduation.mobileVerified = false
+    graduation.degreeApplied = false
+    graduation
+  }
+
+  private def graduateTypeOf(std: Student, graduateTypes: collection.Seq[GraduateType]): GraduateType = {
+    val code = if (std.graduationDeferred) "2" else "1"
+    graduateTypes.find(_.code == code).orElse(graduateTypes.headOption)
+      .getOrElse(throw new RuntimeException("缺少毕业生类型代码"))
   }
 }
