@@ -19,14 +19,12 @@ package org.openurp.std.graduation.service.impl
 
 import org.beangle.commons.cdi.Container
 import org.beangle.commons.collection.Collections
-import org.beangle.commons.lang.Strings
 import org.beangle.data.dao.{EntityDao, OqlBuilder}
 import org.beangle.ems.app.rule.RuleEngine
 import org.openurp.base.std.model.{Graduate, Student}
 import org.openurp.code.service.CodeService
 import org.openurp.code.std.model.GraduateType
 import org.openurp.std.graduation.config.AuditSetting
-import org.openurp.std.graduation.domain.GraduateAuditChecker
 import org.openurp.std.graduation.model.{GraduateBatch, GraduateResult, Graduation}
 import org.openurp.std.graduation.service.GraduateAuditService
 
@@ -54,7 +52,6 @@ class GraduateAuditServiceImpl extends GraduateAuditService {
     result.failedItems = None
 
     val setting = getSetting(result.std).getOrElse(new AuditSetting)
-    runChecks(result)
     val engine = RuleEngine.get(container, setting.gruleIds)
     val results = engine.execute(result)
     results foreach { rs =>
@@ -76,22 +73,6 @@ class GraduateAuditServiceImpl extends GraduateAuditService {
     entityDao.saveOrUpdate(result)
     initGraduation(result)
   }
-
-  private def runChecks(result: GraduateResult): Unit = {
-    Strings.split(checkNames, ",").filter(_.nonEmpty).foreach { name =>
-      val checkName = name.trim
-      container.getBean[GraduateAuditChecker]("GraduateAuditChecker." + checkName) foreach { checker =>
-        val (passed, message) = checker.check(result)
-        if (passed) result.addPassed(checkTitle(checkName), message)
-        else result.addFailed(checkTitle(checkName), message)
-      }
-    }
-  }
-
-  private def checkTitle(name: String): String = name match
-    case "plan" => "计划完成"
-    case "debt" => "欠费"
-    case other => other
 
   override def getResult(std: Student, batch: GraduateBatch): Option[GraduateResult] = {
     val query = OqlBuilder.from(classOf[GraduateResult], "result")
