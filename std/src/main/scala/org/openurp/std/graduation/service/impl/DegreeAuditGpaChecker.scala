@@ -18,6 +18,7 @@
 package org.openurp.std.graduation.service.impl
 
 import org.beangle.commons.lang.Doubles
+import org.beangle.commons.lang.math.TinyDecimal5
 import org.beangle.data.dao.EntityDao
 import org.openurp.edu.grade.model.StdGpa
 import org.openurp.edu.program.model.Program
@@ -34,11 +35,11 @@ class DegreeAuditGpaChecker extends DegreeAuditChecker {
     entityDao.findBy(classOf[StdGpa], "std", std).headOption match
       case None => (false, "查不到平均绩点")
       case Some(stat) =>
-        val gpa = stat.gpa.doubleValue
-        result.gpa = Some(stat.gpa.doubleValue)
-        result.wms = Some(stat.wms.doubleValue)
-        val standard = program.degreeGpa.getOrElse(defaultGpa)
-        if (Doubles.compare(standard, gpa, 1e-6) <= 0) {
+        val gpa = stat.gpa
+        result.gpa = Some(stat.gpa)
+        result.wms = Some(stat.wms)
+        val standard = program.degreeGpa.getOrElse(TinyDecimal5.of(defaultGpa))
+        if (standard <= gpa) {
           (true, s"${gpa}")
         } else {
           (false, s"${gpa}")

@@ -18,6 +18,7 @@
 package org.openurp.edu.program.util
 
 import org.beangle.commons.collection.Collections
+import org.beangle.commons.lang.math.TinyDecimal5
 import org.beangle.commons.logging.Logging
 import org.openurp.base.edu.model.{Course, CourseJournal, Terms}
 import org.openurp.code.edu.model
@@ -61,7 +62,7 @@ object PlanCategoryStat {
   }
 }
 
-class PlanCategoryStat(plan: CoursePlan, val credits: Float, natures: collection.Seq[TeachingNature]) extends Logging {
+class PlanCategoryStat(plan: CoursePlan, val credits: TinyDecimal5, natures: collection.Seq[TeachingNature]) extends Logging {
   var lectureNature: TeachingNature = natures.find(_.id == 1).orNull
   var practicalNature: TeachingNature = natures.find(_.id == 9).orNull
   var maxterm = plan.program.endTerm
@@ -78,13 +79,13 @@ class PlanCategoryStat(plan: CoursePlan, val credits: Float, natures: collection
         if (n.id == TeachingNature.Practice) {
           practical.addGroup(group.credits, Map(practicalNature -> hours), group.termCredits)
         } else {
-          theory.addCourse(0f, Map(lectureNature -> hours), Terms.empty)
+          theory.addCourse(TinyDecimal5.Zero, Map(lectureNature -> hours), Terms.empty)
         }
       } else {
         if (n.id == TeachingNature.Theory) {
           theory.addGroup(group.credits, Map(lectureNature -> hours), group.termCredits)
         } else {
-          practical.addCourse(0f, Map(practicalNature -> hours), Terms.empty)
+          practical.addCourse(TinyDecimal5.Zero, Map(practicalNature -> hours), Terms.empty)
         }
       }
     }
@@ -134,13 +135,13 @@ class PlanCategoryStat(plan: CoursePlan, val credits: Float, natures: collection
               if (h.nature.id == practicalNature.id) {
                 practical.addCourse(c.getCredits(level), Map(practicalNature -> h.creditHours), pc.terms)
               } else {
-                innerTheory.addCourse(0f, Map(lectureNature -> h.creditHours), Terms.empty)
+                innerTheory.addCourse(TinyDecimal5.Zero, Map(lectureNature -> h.creditHours), Terms.empty)
               }
             } else { //理论课
               if (h.nature.id == lectureNature.id) {
                 theory.addCourse(c.getCredits(level), Map(lectureNature -> h.creditHours), pc.terms)
               } else {
-                innerPractical.addCourse(0f, Map(practicalNature -> h.creditHours), Terms.empty)
+                innerPractical.addCourse(TinyDecimal5.Zero, Map(practicalNature -> h.creditHours), Terms.empty)
               }
             }
           }

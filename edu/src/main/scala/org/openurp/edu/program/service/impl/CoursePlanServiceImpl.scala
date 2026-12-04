@@ -19,6 +19,7 @@ package org.openurp.edu.program.service.impl
 
 import org.beangle.commons.bean.Properties
 import org.beangle.commons.collection.Collections
+import org.beangle.commons.lang.math.TinyDecimal5
 import org.beangle.commons.lang.{Numbers, Objects, Strings}
 import org.beangle.data.dao.EntityDao
 import org.openurp.base.edu.model.{Course, Terms}
@@ -52,7 +53,7 @@ class CoursePlanServiceImpl extends CoursePlanService {
     }
   }
 
-  override def statPlanCredits(plan: CoursePlan): Float = {
+  override def statPlanCredits(plan: CoursePlan): TinyDecimal5 = {
     entityDao.refresh(plan)
     val stat = PlanGroupStat.stat(plan, codeService.get(classOf[TeachingNature]))
     var updated = false

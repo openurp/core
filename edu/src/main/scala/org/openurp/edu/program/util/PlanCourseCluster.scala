@@ -19,6 +19,7 @@ package org.openurp.edu.program.util
 
 import org.beangle.commons.bean.Properties
 import org.beangle.commons.collection.Collections
+import org.beangle.commons.lang.math.TinyDecimal5
 import org.openurp.base.edu.model.{Course, Terms}
 import org.openurp.edu.program.model.{CourseGroup, MajorPlanCourse, PlanCourse}
 
@@ -61,7 +62,7 @@ object PlanCourseCluster {
           tc.name = c.name
           tc.nature = fcs.head.course.nature
           tc.enName = c.enName
-          tc.defaultCredits = fcs.map(_.course.getCredits(level)).sum
+          tc.defaultCredits = fcs.map(_.course.getCredits(level)).foldLeft(TinyDecimal5.Zero)(_ + _)
           tc.examMode = first.examMode
           tc.department = first.department
           tc.creditHours = journals.map(_.creditHours).sum

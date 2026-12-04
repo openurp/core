@@ -19,6 +19,7 @@ package org.openurp.edu.program.util
 
 import org.beangle.commons.collection.Collections
 import org.beangle.commons.lang.Strings
+import org.beangle.commons.lang.math.TinyDecimal5
 import org.openurp.base.edu.model.Terms
 import org.openurp.code.edu.model.TeachingNature
 import org.openurp.edu.program.model.{CourseGroup, CoursePlan, PlanCourse}
@@ -36,7 +37,7 @@ object PlanGroupStat {
  */
 class PlanGroupStat private(plan: CoursePlan, natures: collection.Seq[TeachingNature]) {
 
-  var credits: Float = 0f
+  var credits: TinyDecimal5 = TinyDecimal5.Zero
   var creditHours: Int = 0
   var hours = Collections.newMap[TeachingNature, Int]
 
@@ -73,7 +74,7 @@ class PlanGroupStat private(plan: CoursePlan, natures: collection.Seq[TeachingNa
     //之所以判断(group.children.nonEmpty|| group.planCourses.nonEmpty) 是为了留一个空的必修组
     //这样组存在可能有意义
     if (group.autoAddup && (group.children.nonEmpty || group.planCourses.nonEmpty)) {
-      var credits = 0f
+      var credits = TinyDecimal5.Zero
       var creditHours = 0
       val termCredits = Array.ofDim[Float](plan.endTerm)
       val hours = Collections.newMap[TeachingNature, Int]
@@ -116,7 +117,7 @@ class PlanGroupStat private(plan: CoursePlan, natures: collection.Seq[TeachingNa
       if (termList.nonEmpty) {
         val first = termList.head - 1 //学期的描述都是1开始的
         if (first >= 0 && first < termCredits.length) {
-          termCredits(first) += planCourse.credits
+          termCredits(first) += planCourse.credits.floatValue
         }
       }
     }
@@ -140,7 +141,7 @@ class PlanGroupStat private(plan: CoursePlan, natures: collection.Seq[TeachingNa
   }
 }
 
-class GroupCredit(val group: CourseGroup, val credits: Float, val creditHours: Int, val hours: Map[TeachingNature, Int],
+class GroupCredit(val group: CourseGroup, val credits: TinyDecimal5, val creditHours: Int, val hours: Map[TeachingNature, Int],
                   val termCredits: Array[Float], val terms: Terms) {
 
   def termCreditString: String = termCredits.mkString(",")

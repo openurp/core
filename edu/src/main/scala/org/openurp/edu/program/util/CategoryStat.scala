@@ -19,6 +19,7 @@ package org.openurp.edu.program.util
 
 import org.beangle.commons.collection.Collections
 import org.beangle.commons.lang.Strings
+import org.beangle.commons.lang.math.TinyDecimal5
 import org.openurp.base.edu.model.Terms
 import org.openurp.code.edu.model.{CourseRank, TeachingNature}
 
@@ -75,18 +76,18 @@ class CategoryStat(val name: String, val rank: Option[CourseRank]) {
    * @param typeHour
    * @param term
    */
-  def addCourse(credit: Float, typeHour: collection.Map[TeachingNature, Int], term: Terms): Unit = {
-    this.credits += credit
+  def addCourse(credit: TinyDecimal5, typeHour: collection.Map[TeachingNature, Int], term: Terms): Unit = {
+    this.credits += credit.doubleValue
     typeHour foreach { case (n, h) =>
       hours += h
       typeHours.put(n, typeHours.getOrElse(n, 0) + h)
     }
     val tt = term.first - 1 //学期都是1开始计算的
-    if (tt >= 0 && tt < termCredits.length) termCredits(tt) += credit
+    if (tt >= 0 && tt < termCredits.length) termCredits(tt) += credit.floatValue
   }
 
-  def addGroup(credit: Float, typeHour: collection.Map[TeachingNature, Int], termCredits: String): Unit = {
-    this.credits += credit
+  def addGroup(credit: TinyDecimal5, typeHour: collection.Map[TeachingNature, Int], termCredits: String): Unit = {
+    this.credits += credit.doubleValue
     typeHour foreach { case (n, h) =>
       hours += h
       typeHours.put(n, typeHours.getOrElse(n, 0) + h)

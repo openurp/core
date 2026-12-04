@@ -19,6 +19,7 @@ package org.openurp.std.graduation.service.impl
 
 import org.beangle.commons.cdi.Container
 import org.beangle.commons.collection.Collections
+import org.beangle.commons.lang.math.TinyDecimal5
 import org.beangle.data.dao.{EntityDao, OqlBuilder}
 import org.beangle.ems.app.rule.RuleEngine
 import org.openurp.base.std.model.{Graduate, Student}
@@ -215,8 +216,8 @@ class GraduateAuditServiceImpl extends GraduateAuditService {
     graduation.std = result.std
     graduation.batch = result.batch
     graduation.planPassed = result.passed.contains(true)
-    graduation.gpa = 0d
-    graduation.wms = 0d
+    graduation.gpa = TinyDecimal5.Zero
+    graduation.wms = TinyDecimal5.Zero
     graduation.graduateType = graduateTypeOf(result.std, graduateTypes)
     graduation.mobileVerified = false
     graduation.degreeApplied = false

@@ -17,6 +17,7 @@
 
 package org.openurp.std.graduation.service.impl
 
+import org.beangle.commons.lang.math.TinyDecimal5
 import org.openurp.edu.grade.service.AuditPlanService
 import org.openurp.std.graduation.domain.GraduateAuditChecker
 import org.openurp.std.graduation.model.GraduateResult
@@ -28,7 +29,7 @@ class GraduateAuditPlanChecker extends GraduateAuditChecker {
 
   override def check(result: GraduateResult): (Boolean, String) = {
     val rs = auditPlanService.audit(result.std, Map.empty, true)
-    if (rs.passed && rs.owedCredits <= 0) {
+    if (rs.passed && rs.owedCredits <= TinyDecimal5.Zero) {
       (rs.passed, s"${rs.requiredCredits}完成${rs.passedCredits}")
     } else {
       (rs.passed, s"缺${rs.owedCredits}")

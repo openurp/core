@@ -18,6 +18,7 @@
 package org.openurp.edu.grade.service.audit
 
 import org.beangle.commons.collection.Collections
+import org.beangle.commons.lang.math.TinyDecimal5
 import org.beangle.commons.logging.Logging
 import org.openurp.base.edu.model.Course
 import org.openurp.edu.grade.model.{AuditCourseResult, AuditGroupResult, AuditPlanResult}
@@ -89,9 +90,9 @@ object AuditPlanResultMerger extends Logging {
   private def mergeGroupResult(existedResult: AuditPlanResult, target: AuditGroupResult, source: AuditGroupResult, updates: StringBuilder): Unit = {
     // 统计完成学分的变化
     val delta = source.passedCredits - target.passedCredits
-    if (java.lang.Float.compare(delta, 0) != 0) {
+    if (delta != TinyDecimal5.Zero) {
       updates.append(source.name)
-      if (delta > 0) updates.append('+').append(delta) else updates.append(delta)
+      if (delta > TinyDecimal5.Zero) updates.append('+').append(delta) else updates.append(delta)
       updates.append(';')
     }
     target.indexno = source.indexno

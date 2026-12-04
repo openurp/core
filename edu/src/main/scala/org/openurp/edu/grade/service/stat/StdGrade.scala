@@ -18,6 +18,7 @@
 package org.openurp.edu.grade.service.stat
 
 import org.beangle.commons.collection.Collections
+import org.beangle.commons.lang.math.TinyDecimal5
 import org.openurp.base.std.model.Student
 import org.openurp.edu.grade.domain.GradeFilter
 import org.openurp.edu.grade.model.{CourseGrade, StdGpa}
@@ -85,12 +86,12 @@ class StdGrade {
    * 计算学生已经获得的学分(成绩合格)
    * @return
    */
-  def credits: Float = {
+  def credits: TinyDecimal5 = {
     if (null == grades || grades.isEmpty) {
-      return 0f
+      return TinyDecimal5.Zero
     }
     val level = grades.head.std.level
-    var credits = 0f
+    var credits = TinyDecimal5.Zero
     grades.foreach { g =>
       if (g.passed) {
         credits += g.course.getCredits(level)

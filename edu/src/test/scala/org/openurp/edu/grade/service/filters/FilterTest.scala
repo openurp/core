@@ -18,6 +18,7 @@
 package org.openurp.edu.grade.service.filters
 
 import org.beangle.commons.collection.Collections
+import org.beangle.commons.lang.math.TinyDecimal5
 import org.openurp.base.edu.model.Course
 import org.openurp.base.model.{SchoolYear, Semester}
 import org.openurp.base.std.model.Student
@@ -47,7 +48,7 @@ class FilterTest extends AnyFunSpec, Matchers {
     val b = new Course(2, "B", "B", "B")
     val c = new Course(3, "C", "C", "C")
     val d = new Course(4, "D", "D", "D")
-    List(a, b, c, d) foreach { c => c.defaultCredits = 1 }
+    List(a, b, c, d) foreach { c => c.defaultCredits = TinyDecimal5.of(1) }
 
     val ga = new CourseGrade(1L, std, a, semester1, "0001").updateScore(90f, "90", 3f, true)
     val gb = new CourseGrade(2L, std, b, semester1, "0001").updateScore(80f, "80", 2f, true)

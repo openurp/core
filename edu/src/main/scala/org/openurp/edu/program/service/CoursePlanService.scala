@@ -18,6 +18,7 @@
 package org.openurp.edu.program.service
 
 import org.beangle.commons.collection.Collections
+import org.beangle.commons.lang.math.TinyDecimal5
 import org.openurp.edu.program.model.*
 import org.openurp.edu.program.service.PlanDiff.GroupDiff
 
@@ -25,7 +26,7 @@ trait CoursePlanService {
 
   def move(node: CourseGroup, location: CourseGroup, index: Int): Unit
 
-  def statPlanCredits(plan: CoursePlan): Float
+  def statPlanCredits(plan: CoursePlan): TinyDecimal5
 
   def addCourseGroupToPlan(group: CourseGroup, parent: CourseGroup, plan: CoursePlan): Unit
 
@@ -52,7 +53,7 @@ object PlanDiff {
     }
   }
 
-  case class Group(credits: Float, courses: Seq[PlanCourse])
+  case class Group(credits: TinyDecimal5, courses: Seq[PlanCourse])
 }
 
 class PlanDiff {

@@ -18,6 +18,7 @@
 package org.openurp.edu.grade.service.audit
 
 import org.beangle.commons.collection.Collections
+import org.beangle.commons.lang.math.TinyDecimal5
 import org.beangle.data.dao.EntityDao
 import org.openurp.edu.clazz.model.StdCourseAbility
 import org.openurp.edu.grade.domain.{AuditPlanContext, AuditPlanListener}
@@ -62,7 +63,7 @@ class AuditCourseAbilityListener extends AuditPlanListener {
               subjectGroupResult.subCount = 1
               groupResult.indexno = subjectGroupResult.indexno + ".1"
               groupResult.planResult = context.result
-              groupResult.requiredCredits = g.planCourses.map(pc => if pc.compulsory then pc.course.getCredits(std.level) else 0).sum
+              groupResult.requiredCredits = g.planCourses.map(pc => if pc.compulsory then pc.course.getCredits(std.level) else TinyDecimal5.Zero).foldLeft(TinyDecimal5.Zero)(_ + _)
               if (groupResult.requiredCredits > subjectGroupResult.requiredCredits) {
                 groupResult.requiredCredits = subjectGroupResult.requiredCredits //不能超过上级组的要求学分
                 overCredits = true
@@ -72,7 +73,7 @@ class AuditCourseAbilityListener extends AuditPlanListener {
               subjectGroupResult.addChild(groupResult)
               groupResult
             case Some(gr) =>
-              val required = g.planCourses.map(pc => if pc.compulsory then pc.course.getCredits(std.level) else 0).sum
+              val required = g.planCourses.map(pc => if pc.compulsory then pc.course.getCredits(std.level) else TinyDecimal5.Zero).foldLeft(TinyDecimal5.Zero)(_ + _)
               if (required < gr.requiredCredits) gr.requiredCredits = required
               if (gr.requiredCredits > subjectGroupResult.requiredCredits) {
                 gr.requiredCredits = subjectGroupResult.requiredCredits //不能超过上级组的要求学分

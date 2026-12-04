@@ -17,6 +17,7 @@
 
 package org.openurp.edu.grade.service.audit
 
+import org.beangle.commons.lang.math.TinyDecimal5
 import org.beangle.data.dao.EntityDao
 import org.openurp.code.edu.model.CourseType
 import org.openurp.edu.grade.domain.{AuditPlanContext, AuditPlanListener}
@@ -48,7 +49,7 @@ class AuditLastListener extends AuditPlanListener{
       for (course <- rests) {
         val grades = stdGrade.consume(course)
         val credits = course.getCredits(result.std.level)
-        if (credits > 0) {
+        if (credits > TinyDecimal5.Zero) {
           val cr = gr.getCourseResult(course).getOrElse(new AuditCourseResult(course))
           grades.map(_.best) foreach { grade =>
             cr.addRemark("原" + grade.courseType.name)

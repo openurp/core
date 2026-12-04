@@ -17,6 +17,7 @@
 
 package org.openurp.std.graduation.service.impl
 
+import org.beangle.commons.lang.math.TinyDecimal5
 import org.beangle.data.dao.EntityDao
 import org.openurp.edu.grade.model.AuditPlanResult
 import org.openurp.edu.program.model.Program
@@ -32,7 +33,7 @@ class DegreeAuditPlanChecker extends DegreeAuditChecker {
     entityDao.findBy(classOf[AuditPlanResult], "std", std).headOption match
       case None => (false, "找不到计划完成情况")
       case Some(rs) =>
-        if (rs.passed && rs.owedCredits <= 0) {
+        if (rs.passed && rs.owedCredits <= TinyDecimal5.Zero) {
           (rs.passed, s"要求${rs.requiredCredits}完成${rs.passedCredits}")
         } else {
           (rs.passed, s"缺${rs.owedCredits}")

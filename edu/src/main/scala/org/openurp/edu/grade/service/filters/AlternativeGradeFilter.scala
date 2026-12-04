@@ -18,6 +18,7 @@
 package org.openurp.edu.grade.service.filters
 
 import org.beangle.commons.collection.Collections
+import org.beangle.commons.lang.math.TinyDecimal5
 import org.openurp.base.edu.model.Course
 import org.openurp.code.edu.model.{CourseTakeType, GradeType}
 import org.openurp.edu.grade.domain.{GradeComparator, GradeFilter}
@@ -131,13 +132,13 @@ object AlternativeGradeFilter {
             //登记成绩的最晚获得时间
             if (null == acquiredOn) acquiredOn = grade.semester.endOn
             else if (grade.semester.endOn.isAfter(acquiredOn)) acquiredOn = grade.semester.endOn
-            val c = grade.credits
+            val c = grade.credits.doubleValue
             grade.score foreach { x =>
               score += x
               gs += c * x
             }
             gp += c * grade.gp.getOrElse(0f)
-            credits += c
+            credits += c.toFloat
           }
         case None => fullGrade = false
     }

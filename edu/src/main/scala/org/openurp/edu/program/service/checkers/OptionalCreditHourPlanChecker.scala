@@ -18,6 +18,7 @@
 package org.openurp.edu.program.service.checkers
 
 import org.beangle.commons.collection.Collections
+import org.beangle.commons.lang.math.TinyDecimal5
 import org.openurp.edu.program.model.MajorPlan
 import org.openurp.edu.program.service.PlanChecker
 
@@ -30,7 +31,7 @@ class OptionalCreditHourPlanChecker extends PlanChecker {
     val rs = Collections.newBuffer[String]
     plan.groups foreach { g =>
       if (g.optional && !g.courseType.practical) {
-        if (g.creditHours > 0 && g.creditHours != g.credits * hoursPerCredits) {
+        if (g.creditHours > 0 && g.creditHours.toDouble != g.credits.doubleValue * hoursPerCredits) {
           rs.addOne(s"${g.name} 要求${g.credits}学分 ${g.creditHours}学时，不符合1:${hoursPerCredits}的关系")
         }
       }
