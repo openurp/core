@@ -16,12 +16,12 @@ developers := List(
     id = "chaostone",
     name = "Tihua Duan",
     email = "duantihua@gmail.com",
-    url = uri("http://github.com/duantihua")
+    url = uri("https://github.com/duantihua")
   )
 )
 
 description := "OpenURP Core Library"
-homepage := Some(uri("http://openurp.github.io/core/index.html"))
+homepage := Some(uri("https://openurp.github.io/core/index.html"))
 
 val apiVer = "1.7.0"
 
